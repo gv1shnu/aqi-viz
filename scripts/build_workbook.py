@@ -334,6 +334,23 @@ def add_history(analysis, dashboard, first, last):
     place(dashboard, chart, "B44", 25.6, 7.4)
 
 
+def add_years(dashboard, cities, years, last):
+    """Average AQI by city and calendar year."""
+    put(dashboard, "B59", "Average AQI by city and year", bold=True, size=12)
+    put(dashboard, "B60", "City", bold=True, size=9, color=GREY)
+    for i, year in enumerate(years):
+        c = letter(3 + i)
+        put(dashboard, f"{c}60", year, bold=True, size=9, color=GREY, align="center")
+        for r, city in enumerate(cities, 61):
+            put(dashboard, f"B{r}", city)
+            where = f'd_city,$B{r},d_date,">="&DATE({c}$60,1,1),d_date,"<="&DATE({c}$60,12,31)'
+            days = f"MIN(MAX(d_date),DATE({c}$60,12,31))-DATE({c}$60,1,1)+1"
+            put(dashboard, f"{c}{r}", f'=IF(COUNTIFS({where})<min_share*({days}),"few",AVERAGEIFS(d_aqi,{where}))', fmt="0", align="center")
+    end = letter(2 + len(years))
+    colour_by_band(dashboard, f"C61:{end}{60 + len(cities)}")
+    put(dashboard, f"B{62 + len(cities)}", f'"few" = under 75% of days have data. {last.year} runs only to {last:%-d %B}.', size=9, color=GREY)
+
+
 def main():
     with CSV_FILE.open(newline="") as file:
         rows = list(csv.DictReader(file))
@@ -368,6 +385,12 @@ def main():
     add_month_chart(analysis, dashboard)
     add_month_table(dashboard, cities)
     add_history(analysis, dashboard, first, last)
+    add_years(dashboard, cities, years, last)
+
+    dashboard.print_area = f"A1:P{62 + len(cities)}"
+    dashboard.page_setup.fitToHeight = 1
+    dashboard.page_setup.paperSize = 9
+    dashboard.sheet_properties.pageSetUpPr.fitToPage = True
 
     book.calculation.fullCalcOnLoad = True  # Excel works everything out when it opens the file
     book.save(WORKBOOK)
