@@ -315,6 +315,25 @@ def add_month_table(dashboard, cities):
         dashboard.merge_cells(f"{cell}:{letter(4 + 2 * i)}41")
 
 
+def add_history(analysis, dashboard, first, last):
+    """One row per month from January 2021 to the latest month."""
+    months = (last.year - first.year) * 12 + last.month
+    put(analysis, "A80", "6. Every month since January 2021", bold=True, size=12)
+    header(analysis, 81, 1, ["Year label", "Chosen city", "NCR average", "Month starts"])
+    for r in range(82, 82 + months):
+        put(analysis, f"D{r}", f"=EDATE(DATE({first.year},1,1),{r - 82})", color=GREY, fmt="d mmm yy")
+        put(analysis, f"A{r}", f'=IF(MONTH(D{r})=1,YEAR(D{r}),"")')  # label each January only
+        dates = f'd_date,">="&D{r},d_date,"<"&EDATE(D{r},1)'
+        put(analysis, f"B{r}", f'=IF(COUNTIFS(d_city,pick_city,{dates})<min_days,"",AVERAGEIFS(d_aqi,d_city,pick_city,{dates}))', fmt="0")
+        put(analysis, f"C{r}", f"=AVERAGEIFS(d_aqi,{dates})", fmt="0")
+    put(dashboard, "B43", '=pick_city&": average AQI in every month since January 2021 (gap = too few days)"', bold=True, size=12)
+    chart = bars(analysis, (2,), 1, 82, 81 + months, (BLUE,))
+    chart.x_axis.tickLblSkip = 1
+    tidy(chart, legend="t")
+    chart += line(analysis, 3, 82, 81 + months, INK)
+    place(dashboard, chart, "B44", 25.6, 7.4)
+
+
 def main():
     with CSV_FILE.open(newline="") as file:
         rows = list(csv.DictReader(file))
@@ -348,6 +367,7 @@ def main():
     add_ranking_chart(analysis, dashboard, cities)
     add_month_chart(analysis, dashboard)
     add_month_table(dashboard, cities)
+    add_history(analysis, dashboard, first, last)
 
     book.calculation.fullCalcOnLoad = True  # Excel works everything out when it opens the file
     book.save(WORKBOOK)
