@@ -1,0 +1,40 @@
+name: Publish the web page
+
+on:
+  push:
+    branches: [main]
+  workflow_run: # after each data update
+    workflows: ["Update the dashboard"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Collect only the files the page needs
+        run: |
+          mkdir -p site/data
+          cp -r index.html web dashboard.png delhi-ncr-air-quality.xlsx site/
+          cp data/delhi_ncr_aqi.csv site/data/
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deploy
