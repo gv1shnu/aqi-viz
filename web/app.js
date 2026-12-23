@@ -1,0 +1,93 @@
+import {
+  addMonths,
+  cityAverage,
+  getPeriod,
+  LATEST,
+  mean,
+  monthAverage,
+  parseCsv,
+  yearBefore,
+} from "./averages.js";
+
+const $ = (id) => document.getElementById(id);
+const whole = (value) => (value === null ? "–" : Math.round(value).toString());
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2026-03" -> "Mar 2026" */
+const monthName = (month) => `${MONTHS[month.slice(5, 7) - 1]} ${month.slice(0, 4)}`;
+const dayName = (day) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+let rows, cities, years, latestDay;
+
+/** Make an element: make("td", { className: "x" }, "text"). */
+function make(tag, properties = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+}
+
+function showHeadlines(city, period, averages, months) {
+  const now = averages.get(city);
+  const before = cityAverage(rows, city, yearBefore(period));
+  const sorted = months.filter((month) => month.value !== null).sort((a, b) => a.value - b.value);
+  const known = sorted.length < 6 ? [] : sorted; // two winter months cannot have a fair "best"
+  const change = now === null || before === null ? null : Math.round((now / before - 1) * 100);
+  const compared = change === null ? "not enough data to compare"
+    : change === 0 ? `${city} is about the same now` : `${city} is ${Math.abs(change)}% ${change < 0 ? "lower" : "higher"} now`;
+  const shown = [...averages.values()].filter((value) => value !== null).length;
+  const items = [
+    [`${city} average`, now, now === null ? "too few days of data" : "over the period"],
+    ["NCR average", mean([...averages.values()]), `average of ${shown} cities`],
+    ["Same dates a year earlier", before, compared],
+    ["Worst month", known.at(-1)?.value ?? null, known.length ? monthName(known.at(-1).month) : "under 6 months of data"],
+    ["Best month", known[0]?.value ?? null, known.length ? monthName(known[0].month) : "under 6 months of data"],
+  ];
+  $("headlines").replaceChildren(...items.map(([title, value, note]) => make("div", {},
+    make("dt", {}, title), make("dd", { className: "value" }, whole(value)), make("dd", { className: "note" }, note))));
+}
+
+function update() {
+  const city = $("city").value;
+  const choice = $("period").value;
+  const period = getPeriod(choice, latestDay);
+  const averages = new Map(cities.map((name) => [name, cityAverage(rows, name, period)]));
+  const months = Array.from({ length: 12 }, (_, i) => addMonths(period.first.slice(0, 7), i))
+    .map((month) => ({ month, value: monthAverage(rows, city, month) }));
+
+  const words = choice === LATEST ? `${monthName(period.first.slice(0, 7))} to ${monthName(period.last.slice(0, 7))}` : choice;
+  document.querySelectorAll(".words").forEach((node) => { node.textContent = words; });
+  document.querySelectorAll("span.chosen").forEach((node) => { node.textContent = city; });
+
+  showHeadlines(city, period, averages, months);
+
+  // Keep the choice in the address, so a link opens the same view.
+  history.replaceState(null, "", `?${new URLSearchParams({ city, period: choice })}`);
+}
+
+async function start() {
+  const reply = await fetch("data/delhi_ncr_aqi.csv");
+  if (!reply.ok) throw new Error(`The data file returned ${reply.status}`);
+  rows = parseCsv(await reply.text());
+  latestDay = rows.at(-1).date;
+  cities = [...new Set(rows.map((row) => row.city))].sort();
+  years = [...new Set(rows.map((row) => row.date.slice(0, 4)))];
+
+  const asked = new URLSearchParams(location.search);
+  const fill = (select, options, wanted, usual) => {
+    select.replaceChildren(...options.map((option) => new Option(option, option)));
+    select.value = options.includes(wanted) ? wanted : usual;
+    select.addEventListener("change", update);
+  };
+  fill($("city"), cities, asked.get("city"), "Delhi");
+  fill($("period"), [LATEST, ...[...years].reverse()], asked.get("period"), LATEST);
+
+  $("latest").textContent = `Latest bulletin: ${dayName(latestDay)}.`;
+  $("content").hidden = false;
+  update();
+}
+
+start().catch((error) => {
+  console.error(error);
+  $("problem").textContent = "The data could not be loaded. Please try again later.";
+  $("problem").hidden = false;
+});

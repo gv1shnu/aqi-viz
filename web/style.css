@@ -20,3 +20,15 @@ h2 { margin: 0 0 8px; font-size: 1.05rem; }
 a { color: var(--chosen); }
 .quiet { color: var(--quiet); font-size: 0.9rem; }
 footer { margin-top: 48px; border-top: 1px solid var(--rule); }
+
+#choices { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 20px 0; }
+#choices label { font-weight: bold; }
+select { margin-left: 6px; padding: 9px 12px; border: 1px solid var(--quiet); border-radius: 6px; background: var(--page); color: var(--ink); font: inherit; }
+:focus-visible { outline: 3px solid var(--chosen); outline-offset: 2px; }
+
+#headlines { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 0; }
+#headlines div { padding: 12px 14px; background: var(--panel); border-radius: 6px; }
+#headlines dt, #headlines .note { color: var(--quiet); font-size: 0.85rem; }
+#headlines dd { margin: 0; }
+#headlines .value { font-size: 2rem; font-weight: bold; line-height: 1.25; }
+section { margin-top: 36px; min-width: 0; }
