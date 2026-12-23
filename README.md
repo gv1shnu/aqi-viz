@@ -6,15 +6,24 @@ The measure is the Air Quality Index (AQI) from the Central Pollution Control Bo
 
 Cities: Bahadurgarh, Delhi, Faridabad, Ghaziabad, Greater Noida, Gurugram, Meerut, Noida, Rohtak and Sonipat.
 
+**[Open the live dashboard](https://www.vishnugandarapu.in/aqi-viz/)**
+
 ![Dashboard](dashboard.png)
 
-**Open it:** download [delhi-ncr-air-quality.xlsx](delhi-ncr-air-quality.xlsx) and pick a city and a period in the yellow cells. The data updates every other day at about 5 PM India time.
+**In Excel:** download [delhi-ncr-air-quality.xlsx](delhi-ncr-air-quality.xlsx) and pick a city and a period in the yellow cells. The data updates every other day at about 5 PM India time.
 
 ## What it shows (January 2021 to 22 December 2026)
 
 - **The seasons matter most.** Delhi's average AQI is about 350 in November and under 100 in July and August.
 - **It is not only Delhi.** In 2026, Greater Noida (197), Gurugram (193) and Ghaziabad (192) all had a higher average than Delhi (184).
 - **Delhi changed little from 2021 to 2024,** staying between 204 and 209. It was 200 in 2025 and is 184 so far in 2026.
+
+## Where things are
+
+| Version | Where |
+|---|---|
+| Web page | `index.html` and `web/` |
+| Excel | `delhi-ncr-air-quality.xlsx`, built by `scripts/` |
 
 ## How it was built
 
@@ -34,6 +43,14 @@ Each step is one commit, with a short note on what changed and why.
 12. [Compare the years](steps/12-compare-years.md)
 13. [Store the answers and take a picture](steps/13-store-answers.md)
 14. [Update on a schedule](steps/14-schedule.md)
+15. [Start the web page](steps/15-start-the-page.md)
+16. [Work out the averages in the browser](steps/16-averages-in-javascript.md)
+17. [Add the choices and headline numbers](steps/17-choices-on-the-page.md)
+18. [Rank the cities on the page](steps/18-ranking-on-the-page.md)
+19. [Draw the monthly chart](steps/19-chart-from-scratch.md)
+20. [Add the coloured table to the page](steps/20-table-on-the-page.md)
+21. [Add every month and every year](steps/21-history-on-the-page.md)
+22. [Publish the page](steps/22-publish.md)
 
 ## Run it yourself
 
@@ -42,6 +59,7 @@ pip install -r requirements.txt
 python scripts/update_data.py      # fetch missing days
 python scripts/build_workbook.py   # rebuild the workbook
 python scripts/fill_values.py      # needs LibreOffice
+python -m http.server              # then open http://localhost:8000
 ```
 
 ## Limits
