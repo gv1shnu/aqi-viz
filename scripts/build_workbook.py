@@ -9,6 +9,8 @@ from datetime import date
 from pathlib import Path
 
 from openpyxl import Workbook
+from openpyxl.chart import BarChart, LineChart, Reference
+from openpyxl.chart.shapes import GraphicalProperties
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter as letter
 from openpyxl.workbook.defined_name import DefinedName
@@ -56,6 +58,58 @@ def header(sheet, row, column, names):
 def name(book, label, cells):
     """Give cells a name, so formulas read like words."""
     book.defined_names[label] = DefinedName(label, attr_text=cells)
+
+
+def tidy(chart, legend=None):
+    chart.roundedCorners = False
+    chart.x_axis.delete = False
+    chart.y_axis.delete = False
+    chart.y_axis.scaling.min = 0
+    chart.y_axis.number_format = "0"
+    chart.graphical_properties = GraphicalProperties(noFill=True)
+    chart.graphical_properties.line.noFill = True
+    for axis in (chart.x_axis, chart.y_axis):
+        axis.majorTickMark = "none"
+        axis.graphicalProperties = GraphicalProperties()
+    chart.x_axis.graphicalProperties.line.solidFill = LIGHT
+    chart.y_axis.graphicalProperties.line.noFill = True
+    if chart.y_axis.majorGridlines:
+        chart.y_axis.majorGridlines.spPr = GraphicalProperties()
+        chart.y_axis.majorGridlines.spPr.line.solidFill = "E8E8E8"
+    if legend:
+        chart.legend.position = legend
+        chart.legend.overlay = False
+    else:
+        chart.legend = None
+
+
+def bars(sheet, value_columns, label_column, first, last, colors, kind="col"):
+    """A bar chart whose first row (first - 1) holds the series names."""
+    chart = BarChart()
+    chart.type = kind
+    chart.gapWidth = 40
+    for column, color in zip(value_columns, colors):
+        chart.add_data(Reference(sheet, min_col=column, min_row=first - 1, max_row=last), titles_from_data=True)
+        chart.series[-1].graphicalProperties.solidFill = color
+        chart.series[-1].graphicalProperties.line.noFill = True
+    chart.set_categories(Reference(sheet, min_col=label_column, min_row=first, max_row=last))
+    return chart
+
+
+def line(sheet, column, first, last, color):
+    chart = LineChart()
+    chart.add_data(Reference(sheet, min_col=column, min_row=first - 1, max_row=last), titles_from_data=True)
+    series = chart.series[0]
+    series.smooth = False
+    series.marker.symbol = "none"
+    series.graphicalProperties.line.solidFill = color
+    series.graphicalProperties.line.width = 20000
+    return chart
+
+
+def place(dashboard, chart, cell, width, height):
+    chart.width, chart.height = width, height
+    dashboard.add_chart(chart, cell)
 
 
 # ---------- sheets ----------
@@ -210,6 +264,17 @@ def add_headlines(analysis, dashboard, cities):
     dashboard.row_dimensions[8].height = 32
 
 
+def add_ranking_chart(analysis, dashboard, cities):
+    put(dashboard, "B11", '="Average AQI by city, "&period_words', bold=True, size=12)
+    chart = bars(analysis, (10, 11), 7, 24, 23 + len(cities), (BLUE, LIGHT), kind="bar")
+    chart.overlap = 100
+    chart.x_axis.scaling.orientation = "maxMin"
+    chart.y_axis.majorGridlines = None
+    tidy(chart)
+    chart.y_axis.delete = True
+    place(dashboard, chart, "B12", 12.3, 8.2)
+
+
 def main():
     with CSV_FILE.open(newline="") as file:
         rows = list(csv.DictReader(file))
@@ -240,6 +305,7 @@ def main():
     add_city_averages(analysis, cities)
     add_months(analysis, cities)
     add_headlines(analysis, dashboard, cities)
+    add_ranking_chart(analysis, dashboard, cities)
 
     book.calculation.fullCalcOnLoad = True  # Excel works everything out when it opens the file
     book.save(WORKBOOK)
