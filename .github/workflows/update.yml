@@ -1,0 +1,58 @@
+name: Update the dashboard
+
+on:
+  schedule:
+    - cron: "0 17 * * *"
+      timezone: "Asia/Kolkata"
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions:
+  contents: write
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Cron cannot say "every other day" across month ends, so count days instead.
+      - name: Is it a run day?
+        id: day
+        run: |
+          days=$(( $(date -u +%s) / 86400 ))
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ $(( days % 2 )) -eq 0 ]; then
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.day.outputs.run == 'yes'
+
+      - uses: actions/setup-python@v7
+        if: steps.day.outputs.run == 'yes'
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Fetch new bulletins
+        if: steps.day.outputs.run == 'yes'
+        run: |
+          pip install -q -r requirements.txt
+          python scripts/update_data.py
+
+      - name: Rebuild the workbook if there is new data
+        if: steps.day.outputs.run == 'yes'
+        run: |
+          if git diff --quiet -- data; then
+            echo "Nothing new"
+            exit 0
+          fi
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libreoffice-calc fonts-liberation
+          python scripts/build_workbook.py
+          python scripts/fill_values.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data delhi-ncr-air-quality.xlsx dashboard.png
+          git commit -m "Add bulletins up to $(cut -d, -f1 data/delhi_ncr_aqi.csv | tail -1)"
+          git push
