@@ -252,8 +252,8 @@ def add_headlines(analysis, dashboard, cities):
         ("B", "D", '=pick_city&" average"', "=Analysis!B70", '=period_words'),
         ("E", "G", "NCR average", "=Analysis!B71", f'="average of "&COUNT(Analysis!C24:C{last})&" cities"'),
         ("H", "J", "Same dates a year earlier", "=Analysis!B72", '=IF(COUNT(Analysis!B70,Analysis!B72)<2,"cannot compare",pick_city&" is "&TEXT(ABS(Analysis!B70/Analysis!B72-1),"0%")&IF(Analysis!B70<Analysis!B72," lower"," higher")&" now")'),
-        ("K", "M", "Worst month", '=IF(Analysis!B75<1,"n/a",Analysis!B73)', '=IF(Analysis!B75<1,"",INDEX(Analysis!A55:A66,MATCH(Analysis!B73,Analysis!B55:B66,0)))'),
-        ("N", "O", "Best month", '=IF(Analysis!B75<1,"n/a",Analysis!B74)', '=IF(Analysis!B75<1,"",INDEX(Analysis!A55:A66,MATCH(Analysis!B74,Analysis!B55:B66,0)))'),
+        ("K", "M", "Worst month", '=IF(Analysis!B75<6,"n/a",Analysis!B73)', '=IF(Analysis!B75<6,"under 6 months",INDEX(Analysis!A55:A66,MATCH(Analysis!B73,Analysis!B55:B66,0)))'),
+        ("N", "O", "Best month", '=IF(Analysis!B75<6,"n/a",Analysis!B74)', '=IF(Analysis!B75<6,"under 6 months",INDEX(Analysis!A55:A66,MATCH(Analysis!B74,Analysis!B55:B66,0)))'),
     ]
     for start, end, title, value, note in tiles:
         put(dashboard, f"{start}7", title, size=9, color=GREY, align="left", fill="F5F5F5")
