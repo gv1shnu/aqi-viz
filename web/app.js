@@ -6,8 +6,10 @@ import {
   mean,
   monthAverage,
   parseCsv,
+  usualForMonth,
   yearBefore,
 } from "./averages.js";
+import { drawChart } from "./chart.js";
 
 const $ = (id) => document.getElementById(id);
 const whole = (value) => (value === null ? "–" : Math.round(value).toString());
@@ -60,6 +62,18 @@ function showRanking(city, averages) {
   }));
 }
 
+function showMonths(city, months) {
+  drawChart($("months"), months.map(({ month, value }) => {
+    const usual = usualForMonth(rows, city, month);
+    return {
+      label: monthName(month).slice(0, 3),
+      columnValue: value,
+      lineValue: usual,
+      tip: `${monthName(month)}: ${value === null ? "too few days" : whole(value)}, usually ${whole(usual)}`,
+    };
+  }), `Average AQI in ${city} for each month of the period`);
+}
+
 function update() {
   const city = $("city").value;
   const choice = $("period").value;
@@ -74,6 +88,7 @@ function update() {
 
   showHeadlines(city, period, averages, months);
   showRanking(city, averages);
+  showMonths(city, months);
 
   // Keep the choice in the address, so a link opens the same view.
   history.replaceState(null, "", `?${new URLSearchParams({ city, period: choice })}`);
@@ -99,6 +114,7 @@ async function start() {
   $("latest").textContent = `Latest bulletin: ${dayName(latestDay)}.`;
   $("content").hidden = false;
   update();
+  window.addEventListener("resize", update);
 }
 
 start().catch((error) => {

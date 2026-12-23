@@ -41,3 +41,18 @@ section { margin-top: 36px; min-width: 0; }
 #ranking .bar { height: 18px; border-radius: 0 4px 4px 0; background: var(--other); }
 #ranking [aria-pressed="true"] { font-weight: bold; }
 #ranking [aria-pressed="true"] .bar { background: var(--chosen); }
+
+.key { margin: 0; color: var(--quiet); font-size: 0.85rem; }
+.key i { display: inline-block; width: 16px; margin-left: 8px; vertical-align: middle; }
+.key i:first-child { margin-left: 0; }
+.key .bar { height: 10px; border-radius: 2px; background: var(--chosen); }
+.key .line { height: 2px; background: var(--ink); }
+.chart { position: relative; height: 280px; }
+.chart svg { display: block; }
+.chart text { fill: var(--quiet); font-size: 12px; }
+.chart .grid { stroke: var(--rule); }
+.chart .column { fill: var(--chosen); }
+.chart .usual { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.chart .hit { fill: transparent; }
+.chart .hit:hover { fill: var(--ink); fill-opacity: 0.08; }
+.tip { position: absolute; top: 0; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--page); font-size: 0.85rem; white-space: nowrap; pointer-events: none; }
