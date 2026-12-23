@@ -32,3 +32,12 @@ select { margin-left: 6px; padding: 9px 12px; border: 1px solid var(--quiet); bo
 #headlines dd { margin: 0; }
 #headlines .value { font-size: 2rem; font-weight: bold; line-height: 1.25; }
 section { margin-top: 36px; min-width: 0; }
+
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 0 40px; }
+#ranking { margin: 0; padding: 0; list-style: none; }
+#ranking button { display: grid; grid-template-columns: 7.5em 2.6em 1fr; align-items: center; width: 100%; padding: 5px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#ranking button:hover { background: var(--panel); }
+#ranking .value { padding-right: 8px; text-align: right; font-variant-numeric: tabular-nums; }
+#ranking .bar { height: 18px; border-radius: 0 4px 4px 0; background: var(--other); }
+#ranking [aria-pressed="true"] { font-weight: bold; }
+#ranking [aria-pressed="true"] .bar { background: var(--chosen); }

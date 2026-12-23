@@ -46,6 +46,20 @@ function showHeadlines(city, period, averages, months) {
     make("dt", {}, title), make("dd", { className: "value" }, whole(value)), make("dd", { className: "note" }, note))));
 }
 
+function showRanking(city, averages) {
+  const sorted = [...averages].sort((a, b) => (b[1] ?? -1) - (a[1] ?? -1));
+  const largest = sorted[0][1] ?? 1;
+  $("ranking").replaceChildren(...sorted.map(([name, value]) => {
+    const bar = make("span", { className: "bar" });
+    bar.style.width = `${((value ?? 0) / largest) * 100}%`;
+    const button = make("button", { type: "button", title: `Choose ${name}` },
+      make("span", {}, name), make("span", { className: "value" }, whole(value)), bar);
+    button.setAttribute("aria-pressed", name === city);
+    button.addEventListener("click", () => { $("city").value = name; update(); });
+    return make("li", {}, button);
+  }));
+}
+
 function update() {
   const city = $("city").value;
   const choice = $("period").value;
@@ -59,6 +73,7 @@ function update() {
   document.querySelectorAll("span.chosen").forEach((node) => { node.textContent = city; });
 
   showHeadlines(city, period, averages, months);
+  showRanking(city, averages);
 
   // Keep the choice in the address, so a link opens the same view.
   history.replaceState(null, "", `?${new URLSearchParams({ city, period: choice })}`);
