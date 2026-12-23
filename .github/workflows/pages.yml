@@ -29,7 +29,7 @@ jobs:
       - name: Collect only the files the page needs
         run: |
           mkdir -p site/data
-          cp -r index.html web dashboard.png delhi-ncr-air-quality.xlsx site/
+          cp -r *.html web dashboard.png delhi-ncr-air-quality.xlsx site/
           cp data/delhi_ncr_aqi.csv site/data/
 
       - uses: actions/configure-pages@v6

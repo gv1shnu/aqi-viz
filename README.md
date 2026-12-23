@@ -6,7 +6,7 @@ The measure is the Air Quality Index (AQI) from the Central Pollution Control Bo
 
 Cities: Bahadurgarh, Delhi, Faridabad, Ghaziabad, Greater Noida, Gurugram, Meerut, Noida, Rohtak and Sonipat.
 
-**[Open the live dashboard](https://www.vishnugandarapu.in/aqi-viz/)**
+**[Open the live Excel sheet](https://www.vishnugandarapu.in/aqi-viz/)** or the [interactive charts](https://www.vishnugandarapu.in/aqi-viz/charts.html)
 
 ![Dashboard](dashboard.png)
 
@@ -22,8 +22,8 @@ Cities: Bahadurgarh, Delhi, Faridabad, Ghaziabad, Greater Noida, Gurugram, Meeru
 
 | Version | Where |
 |---|---|
-| Web page | `index.html` and `web/` |
-| Excel | `delhi-ncr-air-quality.xlsx`, built by `scripts/` |
+| Excel | `delhi-ncr-air-quality.xlsx`, built by `scripts/`. `index.html` shows it online |
+| Interactive charts | `charts.html` and `web/` |
 
 ## How it was built
 
@@ -51,6 +51,7 @@ Each step is one commit, with a short note on what changed and why.
 20. [Add the coloured table to the page](steps/20-table-on-the-page.md)
 21. [Add every month and every year](steps/21-history-on-the-page.md)
 22. [Publish the page](steps/22-publish.md)
+23. [Show the real Excel sheet](steps/23-the-real-sheet.md)
 
 ## Run it yourself
 
