@@ -11,6 +11,7 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, LineChart, Reference
 from openpyxl.chart.shapes import GraphicalProperties
+from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter as letter
 from openpyxl.workbook.defined_name import DefinedName
@@ -283,6 +284,37 @@ def add_month_chart(analysis, dashboard):
     place(dashboard, chart, "I12", 12.8, 8.2)
 
 
+def colour_by_band(sheet, cells):
+    """Colour a cell by the AQI band its value falls in."""
+    first = cells.split(":")[0]
+    for i, (_, low, fill, text) in enumerate(BANDS):
+        high = BANDS[i + 1][1] if i < 5 else 1000
+        sheet.conditional_formatting.add(cells, FormulaRule(
+            formula=[f"AND(ISNUMBER({first}),ROUND({first},0)>={low},ROUND({first},0)<{high})"],
+            fill=PatternFill("solid", bgColor=fill), font=Font(color=text)))
+
+
+def add_month_table(dashboard, cities):
+    put(dashboard, "B28", '="Average AQI by city and month, "&period_words&" (blank = too few days)"', bold=True, size=12)
+    columns = [letter(3 + i) for i in range(13)]
+    put(dashboard, "B29", "City", bold=True, size=9, color=GREY)
+    for i, c in enumerate(columns):
+        put(dashboard, f"{c}29", f"=Analysis!{letter(2 + i)}38" if i < 12 else "Average", bold=True, size=9, color=GREY, align="center")
+    for i in range(len(cities)):
+        r = 30 + i
+        put(dashboard, f"B{r}", f"=Analysis!A{40 + i}")
+        for j, c in enumerate(columns):
+            source = f"{letter(2 + j)}{40 + i}" if j < 12 else f"C{24 + i}"
+            put(dashboard, f"{c}{r}", f"=Analysis!{source}", fmt="0", align="center")
+    colour_by_band(dashboard, f"C30:O{29 + len(cities)}")
+    put(dashboard, "B41", "AQI bands", size=9, color=GREY)
+    for i, (label, low, fill, text) in enumerate(BANDS):
+        high = BANDS[i + 1][1] - 1 if i < 5 else 500
+        cell = f"{letter(3 + 2 * i)}41"
+        put(dashboard, cell, f"{label} {low}-{high}", size=8, color=text, align="center", fill=fill)
+        dashboard.merge_cells(f"{cell}:{letter(4 + 2 * i)}41")
+
+
 def main():
     with CSV_FILE.open(newline="") as file:
         rows = list(csv.DictReader(file))
@@ -315,6 +347,7 @@ def main():
     add_headlines(analysis, dashboard, cities)
     add_ranking_chart(analysis, dashboard, cities)
     add_month_chart(analysis, dashboard)
+    add_month_table(dashboard, cities)
 
     book.calculation.fullCalcOnLoad = True  # Excel works everything out when it opens the file
     book.save(WORKBOOK)
