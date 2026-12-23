@@ -56,3 +56,21 @@ section { margin-top: 36px; min-width: 0; }
 .chart .hit { fill: transparent; }
 .chart .hit:hover { fill: var(--ink); fill-opacity: 0.08; }
 .tip { position: absolute; top: 0; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--page); font-size: 0.85rem; white-space: nowrap; pointer-events: none; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: separate; border-spacing: 2px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+#month-table { width: 100%; }
+th { padding: 4px 6px; color: var(--quiet); font-weight: bold; white-space: nowrap; }
+thead th:first-child { text-align: left; }
+tbody th { position: sticky; left: 0; background: var(--page); color: var(--ink); font-weight: normal; text-align: left; }
+tr.chosen th { color: var(--chosen); font-weight: bold; }
+td { min-width: 44px; padding: 5px 6px; border-radius: 3px; text-align: center; }
+#bands { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 0.8rem; }
+#bands li { padding: 3px 10px; border-radius: 3px; }
+.band-0 { background: #2370cd; color: #ffffff; }
+.band-1 { background: #9dc8f7; color: #191919; }
+.band-2 { background: #e3e3e3; color: #191919; }
+.band-3 { background: #f6b49c; color: #191919; }
+.band-4 { background: #dc3c3d; color: #ffffff; }
+.band-5 { background: #7f1d1e; color: #ffffff; }
+@media (prefers-color-scheme: dark) { .band-2 { background: #444444; color: #efefef; } }

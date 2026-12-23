@@ -11,6 +11,9 @@ import {
 } from "./averages.js";
 import { drawChart } from "./chart.js";
 
+// CPCB's bands: name and highest AQI.
+const BANDS = [["Good", 50], ["Satisfactory", 100], ["Moderate", 200], ["Poor", 300], ["Very Poor", 400], ["Severe", 500]];
+
 const $ = (id) => document.getElementById(id);
 const whole = (value) => (value === null ? "–" : Math.round(value).toString());
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -74,6 +77,24 @@ function showMonths(city, months) {
   }), `Average AQI in ${city} for each month of the period`);
 }
 
+function bandCell(value) {
+  if (value === null) return make("td", {}, "–");
+  const band = BANDS.findIndex(([, highest]) => Math.round(value) <= highest);
+  return make("td", { className: `band-${band}`, title: BANDS[band][0] }, whole(value));
+}
+
+function showTable(table, city, titles, valuesFor) {
+  const head = make("tr", {}, ...["City", ...titles].map((title) => make("th", { scope: "col" }, title)));
+  const body = cities.map((name) => make("tr", { className: name === city ? "chosen" : "" },
+    make("th", { scope: "row" }, name), ...valuesFor(name).map(bandCell)));
+  table.replaceChildren(make("thead", {}, head), make("tbody", {}, ...body));
+}
+
+function showBands() {
+  $("bands").replaceChildren(...BANDS.map(([name, highest], i) =>
+    make("li", { className: `band-${i}` }, `${name} ${i ? BANDS[i - 1][1] + 1 : 0}–${highest}`)));
+}
+
 function update() {
   const city = $("city").value;
   const choice = $("period").value;
@@ -89,6 +110,8 @@ function update() {
   showHeadlines(city, period, averages, months);
   showRanking(city, averages);
   showMonths(city, months);
+  showTable($("month-table"), city, [...months.map(({ month }) => `${monthName(month).slice(0, 4)}${month.slice(2, 4)}`), "Average"],
+    (name) => [...months.map(({ month }) => monthAverage(rows, name, month)), averages.get(name)]);
 
   // Keep the choice in the address, so a link opens the same view.
   history.replaceState(null, "", `?${new URLSearchParams({ city, period: choice })}`);
@@ -112,6 +135,7 @@ async function start() {
   fill($("period"), [LATEST, ...[...years].reverse()], asked.get("period"), LATEST);
 
   $("latest").textContent = `Latest bulletin: ${dayName(latestDay)}.`;
+  showBands();
   $("content").hidden = false;
   update();
   window.addEventListener("resize", update);
