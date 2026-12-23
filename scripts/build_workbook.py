@@ -275,6 +275,14 @@ def add_ranking_chart(analysis, dashboard, cities):
     place(dashboard, chart, "B12", 12.3, 8.2)
 
 
+def add_month_chart(analysis, dashboard):
+    put(dashboard, "I11", '=pick_city&": average AQI by month"', bold=True, size=12)
+    chart = bars(analysis, (2,), 1, 55, 66, (BLUE,))
+    tidy(chart, legend="t")
+    chart += line(analysis, 3, 55, 66, INK)
+    place(dashboard, chart, "I12", 12.8, 8.2)
+
+
 def main():
     with CSV_FILE.open(newline="") as file:
         rows = list(csv.DictReader(file))
@@ -306,6 +314,7 @@ def main():
     add_months(analysis, cities)
     add_headlines(analysis, dashboard, cities)
     add_ranking_chart(analysis, dashboard, cities)
+    add_month_chart(analysis, dashboard)
 
     book.calculation.fullCalcOnLoad = True  # Excel works everything out when it opens the file
     book.save(WORKBOOK)
