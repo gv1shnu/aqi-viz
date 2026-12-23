@@ -6,6 +6,7 @@ import {
   mean,
   monthAverage,
   parseCsv,
+  regionMonthAverage,
   usualForMonth,
   yearBefore,
 } from "./averages.js";
@@ -95,6 +96,21 @@ function showBands() {
     make("li", { className: `band-${i}` }, `${name} ${i ? BANDS[i - 1][1] + 1 : 0}–${highest}`)));
 }
 
+function showHistory(city) {
+  const months = [];
+  for (let month = rows[0].date.slice(0, 7); month <= latestDay.slice(0, 7); month = addMonths(month, 1)) months.push(month);
+  drawChart($("history"), months.map((month) => {
+    const value = monthAverage(rows, city, month);
+    const region = regionMonthAverage(rows, month);
+    return {
+      label: month.endsWith("-01") ? month.slice(0, 4) : "",
+      columnValue: value,
+      lineValue: region,
+      tip: `${monthName(month)}: ${city} ${value === null ? "has too few days" : whole(value)}, NCR ${whole(region)}`,
+    };
+  }), `Average AQI in ${city} for every month since January 2021`);
+}
+
 function update() {
   const city = $("city").value;
   const choice = $("period").value;
@@ -112,6 +128,8 @@ function update() {
   showMonths(city, months);
   showTable($("month-table"), city, [...months.map(({ month }) => `${monthName(month).slice(0, 4)}${month.slice(2, 4)}`), "Average"],
     (name) => [...months.map(({ month }) => monthAverage(rows, name, month)), averages.get(name)]);
+  showHistory(city);
+  showTable($("year-table"), city, years, (name) => years.map((year) => cityAverage(rows, name, getPeriod(year, latestDay))));
 
   // Keep the choice in the address, so a link opens the same view.
   history.replaceState(null, "", `?${new URLSearchParams({ city, period: choice })}`);
@@ -135,6 +153,7 @@ async function start() {
   fill($("period"), [LATEST, ...[...years].reverse()], asked.get("period"), LATEST);
 
   $("latest").textContent = `Latest bulletin: ${dayName(latestDay)}.`;
+  if (!latestDay.endsWith("-12-31")) $("partial").textContent = `${latestDay.slice(0, 4)} runs only to ${dayName(latestDay)}.`;
   showBands();
   $("content").hidden = false;
   update();
