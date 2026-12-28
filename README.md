@@ -1,5 +1,11 @@
 # Delhi NCR air quality
 
+![Python](https://img.shields.io/badge/python-3.13-3776AB)
+![Excel](https://img.shields.io/badge/excel-openpyxl-217346)
+![PDF parsing](https://img.shields.io/badge/pdf%20parsing-pdfplumber-B5651D)
+![JavaScript](https://img.shields.io/badge/javascript-no%20libraries-F7DF1E)
+![Updates](https://img.shields.io/badge/updates-GitHub%20Actions-2088FF)
+
 **Question:** How clean is the air across Delhi NCR, and is it getting better?
 
 The measure is the Air Quality Index (AQI) from the Central Pollution Control Board (CPCB). It runs from 0 to 500, and lower is better.
