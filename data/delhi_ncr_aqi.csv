@@ -20111,3 +20111,22 @@ date,city,aqi,category,pollutant,stations
 2026-12-27,Noida,239,Poor,PM2.5,7
 2026-12-27,Rohtak,152,Moderate,PM2.5,1
 2026-12-27,Sonipat,138,Moderate,PM2.5,1
+2026-12-28,Bahadurgarh,189,Moderate,PM2.5,1
+2026-12-28,Delhi,274,Poor,PM2.5,59
+2026-12-28,Faridabad,188,Moderate,PM2.5,3
+2026-12-28,Ghaziabad,182,Moderate,PM2.5,9
+2026-12-28,Greater Noida,202,Poor,PM2.5,7
+2026-12-28,Gurugram,263,Poor,"PM2.5, PM10",4
+2026-12-28,Meerut,149,Moderate,PM2.5,5
+2026-12-28,Noida,218,Poor,PM2.5,7
+2026-12-28,Rohtak,121,Moderate,PM2.5,1
+2026-12-28,Sonipat,147,Moderate,PM2.5,1
+2026-12-29,Bahadurgarh,172,Moderate,PM2.5,1
+2026-12-29,Delhi,172,Moderate,PM2.5,58
+2026-12-29,Faridabad,110,Moderate,"PM2.5, PM10",3
+2026-12-29,Ghaziabad,109,Moderate,PM2.5,9
+2026-12-29,Greater Noida,91,Satisfactory,"PM2.5, PM10",7
+2026-12-29,Gurugram,135,Moderate,PM10,4
+2026-12-29,Meerut,98,Satisfactory,"PM2.5, PM10, O3",5
+2026-12-29,Noida,99,Satisfactory,"PM2.5, PM10",8
+2026-12-29,Sonipat,61,Satisfactory,PM10,1
